@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Paseador de Perros - Hoja de ruta</title>
+<style>
+body{font-family:Arial,sans-serif;max-width:800px;margin:30px auto;padding:0 15px;background:#fff8ec;color:#222}
+h1{color:#bc6c25}
+form{background:#fff;padding:15px;border-radius:8px;display:flex;flex-wrap:wrap;gap:8px;box-shadow:0 1px 4px #0002}
+input,select,button{padding:8px;border:1px solid #ccc;border-radius:5px}
+button{background:#bc6c25;color:#fff;border:none;cursor:pointer}
+.turno{background:#fff;border-radius:8px;padding:10px 15px;margin-top:15px;box-shadow:0 1px 4px #0002}
+.turno h3{margin:5px 0;color:#bc6c25}
+li{margin:6px 0}
+.hecho{text-decoration:line-through;color:#999}
+</style>
+</head>
+<body>
+<h1>Hoja de ruta diaria</h1>
+<form id="f">
+  <input id="perro" placeholder="Perro" required>
+  <input id="dir" placeholder="Dirección" required>
+  <select id="turno"><option>Mañana</option><option>Mediodía</option><option>Tarde</option></select>
+  <input id="orden" type="number" min="1" placeholder="Orden" value="1">
+  <button>Agregar</button>
+</form>
+<div id="ruta"></div>
+
+<script>
+const TURNOS = ["Mañana","Mediodía","Tarde"];
+let perros = JSON.parse(localStorage.getItem("paseos") || "[]");
+
+function guardar(){ localStorage.setItem("paseos", JSON.stringify(perros)); mostrar(); }
+
+function mostrar(){
+  ruta.innerHTML = TURNOS.map(t=>{
+    const lista = perros.map((p,i)=>({...p,i})).filter(p=>p.turno==t).sort((a,b)=>a.orden-b.orden);
+    return `<div class="turno"><h3>${t} (${lista.length} perros)</h3><ol>` +
+      lista.map(p=>`<li class="${p.hecho?"hecho":""}">${p.perro} — ${p.dir}
+        <button onclick="perros[${p.i}].hecho=!perros[${p.i}].hecho;guardar()">✔</button>
+        <button onclick="perros.splice(${p.i},1);guardar()">✖</button></li>`).join("") + "</ol></div>";
+  }).join("");
+}
+
+f.onsubmit = e => {
+  e.preventDefault();
+  perros.push({perro:perro.value, dir:dir.value, turno:turno.value, orden:Number(orden.value), hecho:false});
+  perro.value=""; dir.value=""; guardar();
+};
+mostrar();
+</script>
+</body>
+</html>

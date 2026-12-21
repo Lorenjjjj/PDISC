@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Tienda Deportiva - Stock de pelotas</title>
+<style>
+body{font-family:Arial,sans-serif;max-width:600px;margin:30px auto;padding:0 15px;background:#f4f6f8;color:#222;text-align:center}
+h1{color:#1d4e89}
+.card{background:#fff;padding:25px;border-radius:8px;box-shadow:0 1px 4px #0002}
+#stock{font-size:4rem;font-weight:bold;color:#1d4e89}
+input,button{padding:8px;border:1px solid #ccc;border-radius:5px;margin:4px}
+button{background:#1d4e89;color:#fff;border:none;cursor:pointer}
+.rojo{background:#c0392b}
+ul{text-align:left;background:#fff;padding:15px 30px;border-radius:8px}
+</style>
+</head>
+<body>
+<h1>Pelotas de fútbol en depósito</h1>
+<div class="card">
+  <div id="stock">0</div>
+  <input id="cant" type="number" min="1" value="1">
+  <button onclick="mover(1)">Ingresar</button>
+  <button class="rojo" onclick="mover(-1)">Vender / Retirar</button>
+</div>
+<h3>Movimientos</h3>
+<ul id="hist"></ul>
+
+<script>
+let stock = Number(localStorage.getItem("pelotas") || 0);
+let hist = JSON.parse(localStorage.getItem("pelotasHist") || "[]");
+
+function mostrar(){
+  document.getElementById("stock").textContent = stock;
+  document.getElementById("hist").innerHTML = hist.slice(-10).reverse().map(h=>`<li>${h}</li>`).join("");
+}
+
+function mover(signo){
+  const n = Number(cant.value);
+  if(n <= 0) return;
+  if(signo < 0 && n > stock){ alert("No hay suficientes pelotas."); return; }
+  stock += n * signo;
+  hist.push(`${new Date().toLocaleString()} - ${signo>0?"Ingreso":"Salida"} de ${n}`);
+  localStorage.setItem("pelotas", stock);
+  localStorage.setItem("pelotasHist", JSON.stringify(hist));
+  mostrar();
+}
+mostrar();
+</script>
+</body>
+</html>

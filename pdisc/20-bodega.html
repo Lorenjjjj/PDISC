@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Bodega - Barricas</title>
+<style>
+body{font-family:Arial,sans-serif;max-width:800px;margin:30px auto;padding:0 15px;background:#f8eef0;color:#222}
+h1{color:#6a040f}
+.resumen{display:flex;gap:15px;margin-bottom:15px}
+.box{flex:1;background:#fff;padding:15px;border-radius:8px;text-align:center;box-shadow:0 1px 4px #0002}
+.box b{font-size:2rem;display:block}
+input,button{padding:8px;border:1px solid #ccc;border-radius:5px}
+button{background:#6a040f;color:#fff;border:none;cursor:pointer}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;margin-top:15px}
+.barrica{padding:12px;border-radius:50%/20%;text-align:center;cursor:pointer;color:#fff;font-size:.85rem}
+.llena{background:#9d0208}
+.vacia{background:#adb5bd}
+</style>
+</head>
+<body>
+<h1>Bodega - Estado de barricas</h1>
+<div class="resumen">
+  <div class="box">Llenas<b id="nl"></b></div>
+  <div class="box">Vacías<b id="nv"></b></div>
+  <div class="box">Total<b id="nt"></b></div>
+</div>
+<input id="nombre" placeholder="Código barrica (ej: B-01)">
+<button onclick="agregar()">Agregar barrica</button>
+<p>Clic en una barrica para cambiarla de llena a vacía.</p>
+<div id="grid"></div>
+
+<script>
+let barricas = JSON.parse(localStorage.getItem("bodega") || "[]");
+
+function guardar(){ localStorage.setItem("bodega", JSON.stringify(barricas)); mostrar(); }
+
+function mostrar(){
+  grid.innerHTML = barricas.map((b,i)=>`<div class="barrica ${b.llena?"llena":"vacia"}" onclick="barricas[${i}].llena=!barricas[${i}].llena;guardar()">
+    ${b.cod}<br>${b.llena?"Llena":"Vacía"}</div>`).join("");
+  const l = barricas.filter(b=>b.llena).length;
+  nl.textContent = l; nv.textContent = barricas.length - l; nt.textContent = barricas.length;
+}
+
+function agregar(){
+  const cod = nombre.value.trim() || "B-" + String(barricas.length+1).padStart(2,"0");
+  barricas.push({cod, llena:false}); nombre.value=""; guardar();
+}
+mostrar();
+</script>
+</body>
+</html>

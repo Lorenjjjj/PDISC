@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Profesor de Piano - Progreso</title>
+<style>
+body{font-family:Arial,sans-serif;max-width:750px;margin:30px auto;padding:0 15px;background:#f4f6f8;color:#222}
+h1{color:#1d4e89}
+form{background:#fff;padding:15px;border-radius:8px;display:flex;flex-wrap:wrap;gap:8px;box-shadow:0 1px 4px #0002}
+input,select,button{padding:8px;border:1px solid #ccc;border-radius:5px}
+button{background:#1d4e89;color:#fff;border:none;cursor:pointer}
+table{width:100%;border-collapse:collapse;background:#fff;margin-top:15px}
+th,td{padding:8px;border-bottom:1px solid #ddd;text-align:left}
+th{background:#1d4e89;color:#fff}
+.barra{background:#ddd;border-radius:5px;height:14px;width:120px}
+.barra div{background:#27ae60;height:100%;border-radius:5px}
+</style>
+</head>
+<body>
+<h1>Progreso de alumnos de piano</h1>
+<form id="f">
+  <input id="alumno" placeholder="Alumno" required>
+  <input id="pieza" placeholder="Pieza musical" required>
+  <input id="prog" type="number" min="0" max="100" placeholder="Progreso %" required>
+  <button>Guardar</button>
+</form>
+<table><thead><tr><th>Alumno</th><th>Pieza</th><th>Progreso</th><th></th></tr></thead><tbody id="lista"></tbody></table>
+
+<script>
+let regs = JSON.parse(localStorage.getItem("piano") || "[]");
+
+function guardar(){ localStorage.setItem("piano", JSON.stringify(regs)); mostrar(); }
+
+function mostrar(){
+  regs.sort((a,b)=>a.alumno.localeCompare(b.alumno));
+  lista.innerHTML = regs.map((r,i)=>`<tr><td>${r.alumno}</td><td>${r.pieza}</td>
+    <td><div class="barra"><div style="width:${r.prog}%"></div></div>${r.prog}%</td>
+    <td><button onclick="regs.splice(${i},1);guardar()">Borrar</button></td></tr>`).join("");
+}
+
+f.onsubmit = e => {
+  e.preventDefault();
+  // si ya existe alumno+pieza se actualiza el progreso
+  const r = regs.find(r=>r.alumno==alumno.value && r.pieza==pieza.value);
+  if(r) r.prog = prog.value;
+  else regs.push({alumno:alumno.value, pieza:pieza.value, prog:prog.value});
+  f.reset(); guardar();
+};
+mostrar();
+</script>
+</body>
+</html>

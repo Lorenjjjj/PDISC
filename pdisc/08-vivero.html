@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Vivero - Stock de plantas</title>
+<style>
+body{font-family:Arial,sans-serif;max-width:750px;margin:30px auto;padding:0 15px;background:#eef8ee;color:#222}
+h1{color:#2d6a4f}
+form{background:#fff;padding:15px;border-radius:8px;display:flex;flex-wrap:wrap;gap:8px;box-shadow:0 1px 4px #0002}
+input,button{padding:8px;border:1px solid #ccc;border-radius:5px}
+button{background:#2d6a4f;color:#fff;border:none;cursor:pointer}
+table{width:100%;border-collapse:collapse;background:#fff;margin-top:15px}
+th,td{padding:8px;border-bottom:1px solid #ddd;text-align:left}
+th{background:#2d6a4f;color:#fff}
+.bajo{background:#ffd6d6}
+#alertas{color:#c0392b;font-weight:bold;margin-top:10px}
+</style>
+</head>
+<body>
+<h1>Vivero - Plantas</h1>
+<form id="f">
+  <input id="planta" placeholder="Planta" required>
+  <input id="cant" type="number" min="0" placeholder="Unidades" required>
+  <button>Guardar</button>
+</form>
+<div id="alertas"></div>
+<table><thead><tr><th>Planta</th><th>Unidades</th><th>Vender</th></tr></thead><tbody id="lista"></tbody></table>
+
+<script>
+const MINIMO = 5;
+let plantas = JSON.parse(localStorage.getItem("vivero") || "[]");
+
+function guardar(){ localStorage.setItem("vivero", JSON.stringify(plantas)); mostrar(); }
+
+function mostrar(){
+  lista.innerHTML = plantas.map((p,i)=>`<tr class="${p.cant<MINIMO?"bajo":""}"><td>${p.planta}</td><td>${p.cant}</td>
+    <td><button onclick="vender(${i})">-1</button></td></tr>`).join("");
+  const bajas = plantas.filter(p=>p.cant<MINIMO).map(p=>p.planta);
+  alertas.textContent = bajas.length ? "⚠ Quedan menos de 5: " + bajas.join(", ") : "";
+}
+
+function vender(i){ if(plantas[i].cant>0){ plantas[i].cant--; guardar(); } }
+
+f.onsubmit = e => {
+  e.preventDefault();
+  const p = plantas.find(p=>p.planta.toLowerCase()==planta.value.toLowerCase());
+  if(p) p.cant = Number(cant.value);
+  else plantas.push({planta:planta.value, cant:Number(cant.value)});
+  f.reset(); guardar();
+};
+mostrar();
+</script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Estudio de Fotografía - Sesiones newborn</title>
+<style>
+body{font-family:Arial,sans-serif;max-width:750px;margin:30px auto;padding:0 15px;background:#fef6f9;color:#222}
+h1{color:#c9184a}
+form{background:#fff;padding:15px;border-radius:8px;display:flex;flex-wrap:wrap;gap:8px;box-shadow:0 1px 4px #0002}
+input,select,button{padding:8px;border:1px solid #ccc;border-radius:5px}
+button{background:#c9184a;color:#fff;border:none;cursor:pointer}
+table{width:100%;border-collapse:collapse;background:#fff;margin-top:15px}
+th,td{padding:8px;border-bottom:1px solid #ddd;text-align:left}
+th{background:#c9184a;color:#fff}
+#msg{font-weight:bold;margin-top:10px}
+</style>
+</head>
+<body>
+<h1>Sesiones de recién nacidos</h1>
+<p>Máximo <b>2 sesiones por día</b> (mañana y tarde) para no saturar el estudio.</p>
+<form id="f">
+  <input id="bebe" placeholder="Bebé / Familia" required>
+  <input id="fecha" type="date" required>
+  <select id="franja"><option>Mañana</option><option>Tarde</option></select>
+  <button>Programar</button>
+</form>
+<div id="msg"></div>
+<table><thead><tr><th>Fecha</th><th>Franja</th><th>Familia</th><th></th></tr></thead><tbody id="lista"></tbody></table>
+
+<script>
+const MAX_POR_DIA = 2;
+let sesiones = JSON.parse(localStorage.getItem("foto") || "[]");
+
+function guardar(){ localStorage.setItem("foto", JSON.stringify(sesiones)); mostrar(); }
+
+function mostrar(){
+  sesiones.sort((a,b)=>(a.fecha+a.franja).localeCompare(b.fecha+b.franja));
+  lista.innerHTML = sesiones.map((s,i)=>`<tr><td>${s.fecha}</td><td>${s.franja}</td><td>${s.bebe}</td>
+    <td><button onclick="sesiones.splice(${i},1);guardar()">Cancelar</button></td></tr>`).join("");
+}
+
+f.onsubmit = e => {
+  e.preventDefault();
+  const delDia = sesiones.filter(s=>s.fecha==fecha.value);
+  if(delDia.length >= MAX_POR_DIA){ msg.style.color="red"; msg.textContent="Ese día ya está completo."; return; }
+  if(delDia.some(s=>s.franja==franja.value)){ msg.style.color="red"; msg.textContent="Esa franja ya está ocupada."; return; }
+  sesiones.push({bebe:bebe.value, fecha:fecha.value, franja:franja.value});
+  msg.style.color="green"; msg.textContent="Sesión programada.";
+  bebe.value=""; guardar();
+};
+mostrar();
+</script>
+</body>
+</html>

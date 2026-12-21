@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Natación - Tiempos y marcas</title>
+<style>
+body{font-family:Arial,sans-serif;max-width:800px;margin:30px auto;padding:0 15px;background:#eef7fb;color:#222}
+h1{color:#0077b6}
+form{background:#fff;padding:15px;border-radius:8px;display:flex;flex-wrap:wrap;gap:8px;box-shadow:0 1px 4px #0002}
+input,select,button{padding:8px;border:1px solid #ccc;border-radius:5px}
+button{background:#0077b6;color:#fff;border:none;cursor:pointer}
+table{width:100%;border-collapse:collapse;background:#fff;margin-top:15px}
+th,td{padding:8px;border-bottom:1px solid #ddd;text-align:left}
+th{background:#0077b6;color:#fff}
+.mejor{background:#ffe066;font-weight:bold}
+</style>
+</head>
+<body>
+<h1>Registro de tiempos - Natación</h1>
+<form id="f">
+  <input id="nadador" placeholder="Nadador" required>
+  <select id="estilo"><option>Libre</option><option>Espalda</option><option>Pecho</option><option>Mariposa</option></select>
+  <select id="dist"><option>50</option><option>100</option><option>200</option><option>400</option></select>
+  <input id="seg" type="number" step="0.01" min="0" placeholder="Tiempo (seg)" required>
+  <button>Registrar</button>
+</form>
+<p>Resaltado = marca personal (mejor tiempo) de cada nadador en esa prueba.</p>
+<table><thead><tr><th>Nadador</th><th>Prueba</th><th>Tiempo</th><th>Fecha</th></tr></thead><tbody id="lista"></tbody></table>
+
+<script>
+let tiempos = JSON.parse(localStorage.getItem("natacion") || "[]");
+
+function mostrar(){
+  // mejor marca por nadador + prueba
+  const mejores = {};
+  tiempos.forEach(t=>{
+    const k = t.nadador+t.estilo+t.dist;
+    if(!(k in mejores) || t.seg < mejores[k]) mejores[k] = t.seg;
+  });
+  lista.innerHTML = tiempos.map(t=>{
+    const esMejor = mejores[t.nadador+t.estilo+t.dist]==t.seg;
+    return `<tr class="${esMejor?"mejor":""}"><td>${t.nadador}</td><td>${t.dist}m ${t.estilo}</td>
+      <td>${t.seg} s</td><td>${t.fecha}</td></tr>`;
+  }).join("");
+}
+
+f.onsubmit = e => {
+  e.preventDefault();
+  tiempos.push({nadador:nadador.value, estilo:estilo.value, dist:dist.value, seg:Number(seg.value), fecha:new Date().toLocaleDateString()});
+  localStorage.setItem("natacion", JSON.stringify(tiempos));
+  seg.value=""; mostrar();
+};
+mostrar();
+</script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Escuela de Idiomas - Exámenes finales</title>
+<style>
+body{font-family:Arial,sans-serif;max-width:800px;margin:30px auto;padding:0 15px;background:#f4f6f8;color:#222}
+h1{color:#3a0ca3}
+form{background:#fff;padding:15px;border-radius:8px;display:flex;flex-wrap:wrap;gap:8px;box-shadow:0 1px 4px #0002}
+input,select,button{padding:8px;border:1px solid #ccc;border-radius:5px}
+button{background:#3a0ca3;color:#fff;border:none;cursor:pointer}
+table{width:100%;border-collapse:collapse;background:#fff;margin-top:15px}
+th,td{padding:8px;border-bottom:1px solid #ddd;text-align:left}
+th{background:#3a0ca3;color:#fff}
+#msg{font-weight:bold;margin-top:10px}
+</style>
+</head>
+<body>
+<h1>Escuela de Idiomas - Exámenes finales</h1>
+<form id="f">
+  <select id="idioma"><option>Inglés</option><option>Francés</option><option>Italiano</option><option>Portugués</option><option>Alemán</option></select>
+  <input id="nivel" placeholder="Nivel (ej: B1)" required>
+  <select id="aula"><option>Aula 1</option><option>Aula 2</option><option>Aula 3</option><option>Aula 4</option></select>
+  <input id="fecha" type="date" required>
+  <input id="hora" type="time" required>
+  <button>Programar</button>
+</form>
+<div id="msg"></div>
+<table><thead><tr><th>Fecha</th><th>Hora</th><th>Aula</th><th>Examen</th><th></th></tr></thead><tbody id="lista"></tbody></table>
+
+<script>
+let examenes = JSON.parse(localStorage.getItem("idiomas") || "[]");
+
+function guardar(){ localStorage.setItem("idiomas", JSON.stringify(examenes)); mostrar(); }
+
+function mostrar(){
+  examenes.sort((a,b)=>(a.fecha+a.hora+a.aula).localeCompare(b.fecha+b.hora+b.aula));
+  lista.innerHTML = examenes.map((x,i)=>`<tr><td>${x.fecha}</td><td>${x.hora}</td><td>${x.aula}</td><td>${x.idioma} ${x.nivel}</td>
+    <td><button onclick="examenes.splice(${i},1);guardar()">Quitar</button></td></tr>`).join("");
+}
+
+f.onsubmit = e => {
+  e.preventDefault();
+  // un aula no puede tener dos exámenes el mismo día y hora
+  if(examenes.some(x=>x.aula==aula.value && x.fecha==fecha.value && x.hora==hora.value)){
+    msg.style.color="red"; msg.textContent="El aula ya está ocupada en ese horario."; return;
+  }
+  examenes.push({idioma:idioma.value, nivel:nivel.value, aula:aula.value, fecha:fecha.value, hora:hora.value});
+  msg.style.color="green"; msg.textContent="Examen programado.";
+  guardar();
+};
+mostrar();
+</script>
+</body>
+</html>

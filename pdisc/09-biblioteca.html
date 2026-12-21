@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Biblioteca Comunitaria - Préstamos</title>
+<style>
+body{font-family:Arial,sans-serif;max-width:800px;margin:30px auto;padding:0 15px;background:#f6f1e9;color:#222}
+h1{color:#7f5539}
+form{background:#fff;padding:15px;border-radius:8px;display:flex;flex-wrap:wrap;gap:8px;box-shadow:0 1px 4px #0002}
+input,button{padding:8px;border:1px solid #ccc;border-radius:5px}
+button{background:#7f5539;color:#fff;border:none;cursor:pointer}
+table{width:100%;border-collapse:collapse;background:#fff;margin-top:15px}
+th,td{padding:8px;border-bottom:1px solid #ddd;text-align:left}
+th{background:#7f5539;color:#fff}
+.vencido{background:#ffd6d6}
+</style>
+</head>
+<body>
+<h1>Biblioteca - Préstamos</h1>
+<form id="f">
+  <input id="libro" placeholder="Libro" required>
+  <input id="persona" placeholder="Socio" required>
+  <label>Devolver el: <input id="dev" type="date" required></label>
+  <button>Prestar</button>
+</form>
+<table><thead><tr><th>Libro</th><th>Lo tiene</th><th>Devolver</th><th></th></tr></thead><tbody id="lista"></tbody></table>
+
+<script>
+let prestamos = JSON.parse(localStorage.getItem("biblio") || "[]");
+// fecha de devolución por defecto: 14 días
+dev.value = new Date(Date.now()+14*864e5).toISOString().slice(0,10);
+
+function guardar(){ localStorage.setItem("biblio", JSON.stringify(prestamos)); mostrar(); }
+
+function mostrar(){
+  const hoy = new Date().toISOString().slice(0,10);
+  prestamos.sort((a,b)=>a.dev.localeCompare(b.dev));
+  lista.innerHTML = prestamos.map((p,i)=>`<tr class="${p.dev<hoy?"vencido":""}"><td>${p.libro}</td><td>${p.persona}</td>
+    <td>${p.dev}${p.dev<hoy?" (VENCIDO)":""}</td><td><button onclick="prestamos.splice(${i},1);guardar()">Devuelto</button></td></tr>`).join("");
+}
+
+f.onsubmit = e => {
+  e.preventDefault();
+  if(prestamos.some(p=>p.libro.toLowerCase()==libro.value.toLowerCase())){ alert("Ese libro ya está prestado."); return; }
+  prestamos.push({libro:libro.value, persona:persona.value, dev:dev.value});
+  libro.value=""; persona.value=""; guardar();
+};
+mostrar();
+</script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Salón de Fiestas - Fines de semana</title>
+<style>
+body{font-family:Arial,sans-serif;max-width:900px;margin:30px auto;padding:0 15px;background:#f4f6f8;color:#222}
+h1{color:#1d4e89}
+input{padding:8px;border:1px solid #ccc;border-radius:5px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:15px}
+.dia{padding:10px;border-radius:6px;cursor:pointer;text-align:center;color:#fff}
+.libre{background:#27ae60}
+.ocupado{background:#c0392b}
+</style>
+</head>
+<body>
+<h1>Salón de Fiestas Infantiles</h1>
+<p>Año: <input id="anio" type="number" value="2027" onchange="mostrar()">
+Libres: <b id="libres"></b> — Hacé clic en un día para reservar / liberar.</p>
+<div id="grid"></div>
+
+<script>
+let reservas = JSON.parse(localStorage.getItem("salon") || "[]");
+
+function mostrar(){
+  const a = Number(anio.value);
+  let html = "", libres = 0;
+  for(let d = new Date(a,0,1); d.getFullYear()==a; d.setDate(d.getDate()+1)){
+    const dow = d.getDay();
+    if(dow==0 || dow==6){ // sábado o domingo
+      const f = d.toISOString().slice(0,10);
+      const oc = reservas.includes(f);
+      if(!oc) libres++;
+      html += `<div class="dia ${oc?"ocupado":"libre"}" onclick="cambiar('${f}')">
+        ${dow==6?"Sáb":"Dom"} ${d.toLocaleDateString()}</div>`;
+    }
+  }
+  grid.innerHTML = html;
+  document.getElementById("libres").textContent = libres;
+}
+
+function cambiar(f){
+  reservas = reservas.includes(f) ? reservas.filter(r=>r!=f) : [...reservas, f];
+  localStorage.setItem("salon", JSON.stringify(reservas));
+  mostrar();
+}
+mostrar();
+</script>
+</body>
+</html>

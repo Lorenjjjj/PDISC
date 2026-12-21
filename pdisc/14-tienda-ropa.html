@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Tienda de Ropa - Talles y colores</title>
+<style>
+body{font-family:Arial,sans-serif;max-width:800px;margin:30px auto;padding:0 15px;background:#f8f4f9;color:#222}
+h1{color:#6a4c93}
+form{background:#fff;padding:15px;border-radius:8px;display:flex;flex-wrap:wrap;gap:8px;box-shadow:0 1px 4px #0002}
+input,select,button{padding:8px;border:1px solid #ccc;border-radius:5px}
+button{background:#6a4c93;color:#fff;border:none;cursor:pointer}
+table{width:100%;border-collapse:collapse;background:#fff;margin-top:10px}
+th,td{padding:8px;border-bottom:1px solid #ddd;text-align:left}
+th{background:#6a4c93;color:#fff}
+.falta{background:#ffd6d6}
+</style>
+</head>
+<body>
+<h1>Tienda de Ropa - Stock por talle y color</h1>
+<form id="f">
+  <input id="prenda" placeholder="Prenda" required>
+  <select id="talle"><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option></select>
+  <input id="color" placeholder="Color" required>
+  <input id="cant" type="number" min="0" placeholder="Cantidad" required>
+  <input id="min" type="number" min="0" placeholder="Mínimo" value="2">
+  <button>Guardar</button>
+</form>
+<p>Filtrar: <select id="ft" onchange="mostrar()"><option value="">Todos los talles</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option></select>
+<input id="fc" placeholder="Color" oninput="mostrar()"></p>
+<table><thead><tr><th>Prenda</th><th>Talle</th><th>Color</th><th>Cant.</th><th>Mín.</th></tr></thead><tbody id="lista"></tbody></table>
+<h3>Lista de compra (falta)</h3>
+<ul id="compra"></ul>
+
+<script>
+let ropa = JSON.parse(localStorage.getItem("ropa") || "[]");
+
+function mostrar(){
+  const vis = ropa.filter(r=>(!ft.value||r.talle==ft.value) && r.color.toLowerCase().includes(fc.value.toLowerCase()));
+  lista.innerHTML = vis.map(r=>`<tr class="${r.cant<r.min?"falta":""}"><td>${r.prenda}</td><td>${r.talle}</td><td>${r.color}</td><td>${r.cant}</td><td>${r.min}</td></tr>`).join("");
+  compra.innerHTML = ropa.filter(r=>r.cant<r.min).map(r=>`<li>${r.min-r.cant} x ${r.prenda} ${r.talle} ${r.color}</li>`).join("") || "<li>Nada</li>";
+}
+
+f.onsubmit = e => {
+  e.preventDefault();
+  const r = ropa.find(r=>r.prenda==prenda.value && r.talle==talle.value && r.color.toLowerCase()==color.value.toLowerCase());
+  if(r){ r.cant=Number(cant.value); r.min=Number(min.value); }
+  else ropa.push({prenda:prenda.value, talle:talle.value, color:color.value, cant:Number(cant.value), min:Number(min.value)});
+  localStorage.setItem("ropa", JSON.stringify(ropa));
+  cant.value=""; mostrar();
+};
+mostrar();
+</script>
+</body>
+</html>

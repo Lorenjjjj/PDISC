@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Nutricionista - Agenda semanal</title>
+<style>
+body{font-family:Arial,sans-serif;max-width:900px;margin:30px auto;padding:0 15px;background:#f3faf0;color:#222}
+h1{color:#52796f}
+form{background:#fff;padding:15px;border-radius:8px;display:flex;flex-wrap:wrap;gap:8px;box-shadow:0 1px 4px #0002}
+input,select,button{padding:8px;border:1px solid #ccc;border-radius:5px}
+button{background:#52796f;color:#fff;border:none;cursor:pointer}
+table{width:100%;border-collapse:collapse;background:#fff;margin-top:15px;text-align:center}
+th,td{padding:6px;border:1px solid #ddd;font-size:.9rem}
+th{background:#52796f;color:#fff}
+.turno{background:#cce3de;cursor:pointer}
+</style>
+</head>
+<body>
+<h1>Nutricionista - Consultas semanales</h1>
+<form id="f">
+  <input id="paciente" placeholder="Paciente" required>
+  <select id="dia"></select>
+  <select id="hora"></select>
+  <button>Agendar</button>
+</form>
+<p>Clic en una consulta para borrarla.</p>
+<table id="tabla"></table>
+
+<script>
+const DIAS = ["Lunes","Martes","Miércoles","Jueves","Viernes"];
+const HORAS = []; for(let h=8; h<=17; h++) HORAS.push(String(h).padStart(2,"0")+":00");
+let agenda = JSON.parse(localStorage.getItem("nutri") || "{}"); // "dia|hora" -> paciente
+dia.innerHTML = DIAS.map(d=>`<option>${d}</option>`).join("");
+hora.innerHTML = HORAS.map(h=>`<option>${h}</option>`).join("");
+
+function mostrar(){
+  let html = "<tr><th>Hora</th>" + DIAS.map(d=>`<th>${d}</th>`).join("") + "</tr>";
+  HORAS.forEach(h=>{
+    html += `<tr><td>${h}</td>` + DIAS.map(d=>{
+      const k = d+"|"+h;
+      return agenda[k] ? `<td class="turno" onclick="borrar('${k}')">${agenda[k]}</td>` : "<td></td>";
+    }).join("") + "</tr>";
+  });
+  tabla.innerHTML = html;
+}
+function guardar(){ localStorage.setItem("nutri", JSON.stringify(agenda)); mostrar(); }
+function borrar(k){ if(confirm("¿Borrar consulta?")){ delete agenda[k]; guardar(); } }
+
+f.onsubmit = e => {
+  e.preventDefault();
+  const k = dia.value+"|"+hora.value;
+  if(agenda[k]){ alert("Ese horario ya está ocupado."); return; }
+  agenda[k] = paciente.value; paciente.value=""; guardar();
+};
+mostrar();
+</script>
+</body>
+</html>

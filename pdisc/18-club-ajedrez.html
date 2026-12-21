@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Club de Ajedrez - Socios</title>
+<style>
+body{font-family:Arial,sans-serif;max-width:800px;margin:30px auto;padding:0 15px;background:#f4f4f4;color:#222}
+h1{color:#222}
+form{background:#fff;padding:15px;border-radius:8px;display:flex;flex-wrap:wrap;gap:8px;box-shadow:0 1px 4px #0002}
+input,select,button{padding:8px;border:1px solid #ccc;border-radius:5px}
+button{background:#222;color:#fff;border:none;cursor:pointer}
+table{width:100%;border-collapse:collapse;background:#fff;margin-top:10px}
+th,td{padding:8px;border-bottom:1px solid #ddd;text-align:left}
+th{background:#222;color:#fff}
+.debe{color:#c0392b;font-weight:bold}
+.aldia{color:#27ae60;font-weight:bold}
+</style>
+</head>
+<body>
+<h1>♟ Club de Ajedrez - Socios</h1>
+<form id="f">
+  <input id="nombre" placeholder="Nombre" required>
+  <select id="nivel"><option>Principiante</option><option>Intermedio</option><option>Avanzado</option></select>
+  <input id="elo" type="number" placeholder="ELO" min="0">
+  <button>Agregar socio</button>
+</form>
+<p>Filtrar: <select id="fn" onchange="mostrar()"><option value="">Todos</option><option>Principiante</option><option>Intermedio</option><option>Avanzado</option></select>
+<label><input type="checkbox" id="soloDeben" onchange="mostrar()"> Solo deudores</label></p>
+<table><thead><tr><th>Socio</th><th>Nivel</th><th>ELO</th><th>Cuota mes</th><th></th></tr></thead><tbody id="lista"></tbody></table>
+
+<script>
+let socios = JSON.parse(localStorage.getItem("ajedrez") || "[]");
+const mes = new Date().toISOString().slice(0,7); // cuota al día = pagó el mes actual
+
+function guardar(){ localStorage.setItem("ajedrez", JSON.stringify(socios)); mostrar(); }
+
+function mostrar(){
+  lista.innerHTML = socios.map((s,i)=>({...s,i}))
+    .filter(s=>(!fn.value||s.nivel==fn.value) && (!soloDeben.checked||s.pago!=mes))
+    .map(s=>`<tr><td>${s.nombre}</td><td>${s.nivel}</td><td>${s.elo||"-"}</td>
+      <td class="${s.pago==mes?"aldia":"debe"}">${s.pago==mes?"Al día":"Debe"}</td>
+      <td>${s.pago==mes?"":`<button onclick="socios[${s.i}].pago='${mes}';guardar()">Registrar pago</button>`}</td></tr>`).join("");
+}
+
+f.onsubmit = e => {
+  e.preventDefault();
+  socios.push({nombre:nombre.value, nivel:nivel.value, elo:elo.value, pago:""});
+  f.reset(); guardar();
+};
+mostrar();
+</script>
+</body>
+</html>

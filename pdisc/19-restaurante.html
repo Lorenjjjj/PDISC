@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Restaurante - Reservas del viernes</title>
+<style>
+body{font-family:Georgia,serif;max-width:750px;margin:30px auto;padding:0 15px;background:#2b2118;color:#eee}
+h1{color:#e9c46a}
+form{background:#3d2f23;padding:15px;border-radius:8px;display:flex;flex-wrap:wrap;gap:8px}
+input,select,button{padding:8px;border:1px solid #555;border-radius:5px}
+button{background:#e9c46a;color:#222;border:none;cursor:pointer;font-weight:bold}
+table{width:100%;border-collapse:collapse;background:#3d2f23;margin-top:15px}
+th,td{padding:8px;border-bottom:1px solid #555;text-align:left}
+th{background:#e9c46a;color:#222}
+#cupo{font-size:1.2rem;margin:10px 0}
+</style>
+</head>
+<body>
+<h1>Reserva tu cena del viernes</h1>
+<form id="f">
+  <select id="viernes" onchange="mostrar()"></select>
+  <input id="nombre" placeholder="Nombre" required>
+  <input id="tel" placeholder="Teléfono" required>
+  <input id="pers" type="number" min="1" max="10" placeholder="Personas" required>
+  <button>Reservar</button>
+</form>
+<div id="cupo"></div>
+<table><thead><tr><th>Nombre</th><th>Teléfono</th><th>Personas</th><th></th></tr></thead><tbody id="lista"></tbody></table>
+
+<script>
+const CAPACIDAD = 40;
+let reservas = JSON.parse(localStorage.getItem("resto") || "[]");
+
+// próximos 6 viernes
+let d = new Date();
+d.setHours(12); // evita corrimiento de día por zona horaria
+d.setDate(d.getDate() + ((5 - d.getDay() + 7) % 7));
+for(let i=0;i<6;i++){
+  const f = d.toISOString().slice(0,10);
+  viernes.innerHTML += `<option value="${f}">Viernes ${d.toLocaleDateString()}</option>`;
+  d.setDate(d.getDate()+7);
+}
+
+function guardar(){ localStorage.setItem("resto", JSON.stringify(reservas)); mostrar(); }
+
+function mostrar(){
+  const delDia = reservas.map((r,i)=>({...r,i})).filter(r=>r.fecha==viernes.value);
+  const ocupados = delDia.reduce((s,r)=>s+r.pers,0);
+  cupo.textContent = `Lugares libres: ${CAPACIDAD-ocupados} de ${CAPACIDAD}`;
+  lista.innerHTML = delDia.map(r=>`<tr><td>${r.nombre}</td><td>${r.tel}</td><td>${r.pers}</td>
+    <td><button onclick="reservas.splice(${r.i},1);guardar()">Cancelar</button></td></tr>`).join("");
+}
+
+f.onsubmit = e => {
+  e.preventDefault();
+  const ocupados = reservas.filter(r=>r.fecha==viernes.value).reduce((s,r)=>s+r.pers,0);
+  if(ocupados + Number(pers.value) > CAPACIDAD){ alert("No hay lugar suficiente ese viernes."); return; }
+  reservas.push({fecha:viernes.value, nombre:nombre.value, tel:tel.value, pers:Number(pers.value)});
+  nombre.value=""; tel.value=""; pers.value=""; guardar();
+};
+mostrar();
+</script>
+</body>
+</html>

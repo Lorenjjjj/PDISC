@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Pádel - Reserva de canchas</title>
+<style>
+body{font-family:Arial,sans-serif;max-width:800px;margin:30px auto;padding:0 15px;background:#f4f6f8;color:#222}
+h1{color:#1d4e89}
+input{padding:8px;border:1px solid #ccc;border-radius:5px}
+table{width:100%;border-collapse:collapse;background:#fff;margin-top:15px;text-align:center}
+th,td{padding:6px;border:1px solid #ddd}
+th{background:#1d4e89;color:#fff}
+.libre{background:#d8f3dc;cursor:pointer}
+.ocupado{background:#c0392b;color:#fff;cursor:pointer}
+</style>
+</head>
+<body>
+<h1>Complejo de Pádel - Reservas</h1>
+<p>Fecha: <input id="fecha" type="date" onchange="mostrar()"> — Clic en un horario libre para reservar (clic en ocupado para cancelar).</p>
+<table id="tabla"></table>
+
+<script>
+const CANCHAS = ["Cancha 1","Cancha 2","Cancha 3"];
+let reservas = JSON.parse(localStorage.getItem("padel") || "{}"); // clave: fecha|cancha|hora -> nombre
+fecha.value = new Date().toISOString().slice(0,10);
+
+function mostrar(){
+  let html = "<tr><th>Hora</th>" + CANCHAS.map(c=>`<th>${c}</th>`).join("") + "</tr>";
+  for(let h=8; h<=22; h++){
+    const hora = String(h).padStart(2,"0")+":00";
+    html += `<tr><td>${hora}</td>`;
+    CANCHAS.forEach(c=>{
+      const k = `${fecha.value}|${c}|${hora}`;
+      html += reservas[k]
+        ? `<td class="ocupado" onclick="cancelar('${k}')">${reservas[k]}</td>`
+        : `<td class="libre" onclick="reservar('${k}')">Libre</td>`;
+    });
+    html += "</tr>";
+  }
+  tabla.innerHTML = html;
+}
+
+function reservar(k){
+  const nombre = prompt("Nombre de quien reserva:");
+  if(nombre){ reservas[k]=nombre; guardar(); }
+}
+function cancelar(k){ if(confirm("¿Cancelar reserva?")){ delete reservas[k]; guardar(); } }
+function guardar(){ localStorage.setItem("padel", JSON.stringify(reservas)); mostrar(); }
+mostrar();
+</script>
+</body>
+</html>

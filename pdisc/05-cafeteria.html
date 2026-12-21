@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Cafetería - Granos de café</title>
+<style>
+body{font-family:Arial,sans-serif;max-width:750px;margin:30px auto;padding:0 15px;background:#f4f6f8;color:#222}
+h1{color:#6f4e37}
+form{background:#fff;padding:15px;border-radius:8px;display:flex;flex-wrap:wrap;gap:8px;box-shadow:0 1px 4px #0002;margin-bottom:10px}
+input,select,button{padding:8px;border:1px solid #ccc;border-radius:5px}
+button{background:#6f4e37;color:#fff;border:none;cursor:pointer}
+table{width:100%;border-collapse:collapse;background:#fff;margin-top:15px}
+th,td{padding:8px;border-bottom:1px solid #ddd;text-align:left}
+th{background:#6f4e37;color:#fff}
+.alerta{color:#c0392b;font-weight:bold}
+</style>
+</head>
+<body>
+<h1>Cafetería - Stock de granos</h1>
+<form id="fc">
+  <b>Cargar bolsas:</b>
+  <input id="tipo" placeholder="Tipo de grano" required>
+  <input id="bolsas" type="number" min="1" placeholder="Bolsas" required>
+  <input id="min" type="number" min="0" placeholder="Mínimo" value="3">
+  <button>Cargar</button>
+</form>
+<form id="fp">
+  <b>Pedido:</b>
+  <select id="ptipo"></select>
+  <input id="pcant" type="number" min="1" placeholder="Bolsas" required>
+  <button>Registrar pedido</button>
+</form>
+<table><thead><tr><th>Grano</th><th>Bolsas</th><th>Mínimo</th><th>Estado</th></tr></thead><tbody id="lista"></tbody></table>
+
+<script>
+let granos = JSON.parse(localStorage.getItem("cafe") || "[]");
+
+function guardar(){ localStorage.setItem("cafe", JSON.stringify(granos)); mostrar(); }
+
+function mostrar(){
+  ptipo.innerHTML = granos.map((g,i)=>`<option value="${i}">${g.tipo}</option>`).join("");
+  lista.innerHTML = granos.map(g=>`<tr><td>${g.tipo}</td><td>${g.bolsas}</td><td>${g.min}</td>
+    <td>${g.bolsas<=g.min?'<span class="alerta">REPONER</span>':"OK"}</td></tr>`).join("");
+}
+
+fc.onsubmit = e => {
+  e.preventDefault();
+  const g = granos.find(g=>g.tipo.toLowerCase()==tipo.value.toLowerCase());
+  if(g){ g.bolsas += Number(bolsas.value); g.min = Number(min.value); }
+  else granos.push({tipo:tipo.value, bolsas:Number(bolsas.value), min:Number(min.value)});
+  fc.reset(); guardar();
+};
+
+fp.onsubmit = e => {
+  e.preventDefault();
+  const g = granos[ptipo.value];
+  if(!g) return;
+  if(pcant.value > g.bolsas){ alert("No hay suficientes bolsas."); return; }
+  g.bolsas -= Number(pcant.value);
+  fp.reset(); guardar();
+};
+mostrar();
+</script>
+</body>
+</html>

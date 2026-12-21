@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Centro de Estética - Turnos</title>
+<style>
+body{font-family:Arial,sans-serif;max-width:750px;margin:30px auto;padding:0 15px;background:#fdf0f5;color:#222}
+h1{color:#b5179e}
+form{background:#fff;padding:15px;border-radius:8px;display:flex;flex-wrap:wrap;gap:8px;box-shadow:0 1px 4px #0002}
+input,select,button{padding:8px;border:1px solid #ccc;border-radius:5px}
+button{background:#b5179e;color:#fff;border:none;cursor:pointer}
+table{width:100%;border-collapse:collapse;background:#fff;margin-top:15px}
+th,td{padding:8px;border-bottom:1px solid #ddd;text-align:left}
+th{background:#b5179e;color:#fff}
+#msg{font-weight:bold;margin-top:10px}
+</style>
+</head>
+<body>
+<h1>Centro de Estética - Turnos</h1>
+<form id="f">
+  <input id="cliente" placeholder="Cliente" required>
+  <select id="servicio"><option>Manicuría</option><option>Masajes</option></select>
+  <input id="fecha" type="date" required>
+  <select id="hora"></select>
+  <button>Asignar turno</button>
+</form>
+<div id="msg"></div>
+<table><thead><tr><th>Fecha</th><th>Hora</th><th>Servicio</th><th>Cliente</th><th></th></tr></thead><tbody id="lista"></tbody></table>
+
+<script>
+let turnos = JSON.parse(localStorage.getItem("estetica") || "[]");
+// horarios de 9 a 18, cada 1 hora
+for(let h=9; h<=18; h++) hora.innerHTML += `<option>${String(h).padStart(2,"0")}:00</option>`;
+
+function guardar(){ localStorage.setItem("estetica", JSON.stringify(turnos)); mostrar(); }
+
+function mostrar(){
+  turnos.sort((a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+b.hora));
+  lista.innerHTML = turnos.map((t,i)=>`<tr><td>${t.fecha}</td><td>${t.hora}</td><td>${t.servicio}</td><td>${t.cliente}</td>
+    <td><button onclick="turnos.splice(${i},1);guardar()">Cancelar</button></td></tr>`).join("");
+}
+
+f.onsubmit = e => {
+  e.preventDefault();
+  // cada servicio tiene su propia profesional: no se repite servicio+fecha+hora
+  if(turnos.some(t=>t.servicio==servicio.value && t.fecha==fecha.value && t.hora==hora.value)){
+    msg.style.color="red"; msg.textContent="Turno ocupado para ese servicio."; return;
+  }
+  turnos.push({cliente:cliente.value, servicio:servicio.value, fecha:fecha.value, hora:hora.value});
+  msg.style.color="green"; msg.textContent="Turno asignado.";
+  cliente.value=""; guardar();
+};
+mostrar();
+</script>
+</body>
+</html>

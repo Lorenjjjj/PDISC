@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Ferretería - Tornillos</title>
+<style>
+body{font-family:Arial,sans-serif;max-width:750px;margin:30px auto;padding:0 15px;background:#f1f1f1;color:#222}
+h1{color:#495057}
+form{background:#fff;padding:15px;border-radius:8px;display:flex;flex-wrap:wrap;gap:8px;box-shadow:0 1px 4px #0002}
+input,button{padding:8px;border:1px solid #ccc;border-radius:5px}
+button{background:#495057;color:#fff;border:none;cursor:pointer}
+table{width:100%;border-collapse:collapse;background:#fff;margin-top:15px}
+th,td{padding:8px;border-bottom:1px solid #ddd;text-align:left}
+th{background:#495057;color:#fff}
+tfoot td{font-weight:bold}
+</style>
+</head>
+<body>
+<h1>Ferretería - Tornillos en cajas</h1>
+<form id="f">
+  <input id="tipo" placeholder="Tipo (ej: Autorroscante 8x1)" required>
+  <input id="cajas" type="number" min="0" placeholder="Cajas" required>
+  <input id="xcaja" type="number" min="1" placeholder="Unidades por caja" required>
+  <button>Guardar</button>
+</form>
+<table>
+  <thead><tr><th>Tipo</th><th>Cajas</th><th>x Caja</th><th>Total unidades</th><th>Vender unidades</th></tr></thead>
+  <tbody id="lista"></tbody>
+  <tfoot><tr><td>Tipos: <span id="tipos"></span></td><td></td><td></td><td id="total"></td><td></td></tr></tfoot>
+</table>
+
+<script>
+let torn = JSON.parse(localStorage.getItem("tornillos") || "[]"); // se guarda en unidades sueltas
+
+function guardar(){ localStorage.setItem("tornillos", JSON.stringify(torn)); mostrar(); }
+
+function mostrar(){
+  lista.innerHTML = torn.map((t,i)=>`<tr><td>${t.tipo}</td><td>${Math.floor(t.unid/t.xcaja)} (+${t.unid%t.xcaja} sueltos)</td>
+    <td>${t.xcaja}</td><td>${t.unid}</td>
+    <td><input type="number" min="1" style="width:70px" id="v${i}"><button onclick="vender(${i})">OK</button></td></tr>`).join("");
+  tipos.textContent = torn.length;
+  total.textContent = torn.reduce((s,t)=>s+t.unid,0);
+}
+
+function vender(i){
+  const n = Number(document.getElementById("v"+i).value);
+  if(n<=0 || n>torn[i].unid){ alert("Cantidad inválida."); return; }
+  torn[i].unid -= n; guardar();
+}
+
+f.onsubmit = e => {
+  e.preventDefault();
+  const t = torn.find(t=>t.tipo.toLowerCase()==tipo.value.toLowerCase());
+  const unid = Number(cajas.value)*Number(xcaja.value);
+  if(t){ t.unid += unid; t.xcaja = Number(xcaja.value); }
+  else torn.push({tipo:tipo.value, xcaja:Number(xcaja.value), unid});
+  f.reset(); guardar();
+};
+mostrar();
+</script>
+</body>
+</html>

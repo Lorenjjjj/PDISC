@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Taller Mecánico - Filtros y aceites</title>
+<style>
+body{font-family:Arial,sans-serif;max-width:750px;margin:30px auto;padding:0 15px;background:#f1f1f1;color:#222}
+h1{color:#333}
+form{background:#fff;padding:15px;border-radius:8px;display:flex;flex-wrap:wrap;gap:8px;box-shadow:0 1px 4px #0002}
+input,select,button{padding:8px;border:1px solid #ccc;border-radius:5px}
+button{background:#e85d04;color:#fff;border:none;cursor:pointer}
+table{width:100%;border-collapse:collapse;background:#fff;margin-top:15px}
+th,td{padding:8px;border-bottom:1px solid #ddd;text-align:left}
+th{background:#333;color:#fff}
+.bajo{color:#c0392b;font-weight:bold}
+</style>
+</head>
+<body>
+<h1>Taller Mecánico - Stock del mes</h1>
+<form id="f">
+  <select id="cat"><option>Filtro</option><option>Aceite</option></select>
+  <input id="prod" placeholder="Producto (ej: Filtro aire, 10W40)" required>
+  <input id="cant" type="number" min="1" placeholder="Cantidad" required>
+  <select id="mov"><option value="1">Ingreso</option><option value="-1">Uso en auto</option></select>
+  <button>Registrar</button>
+</form>
+<table><thead><tr><th>Categoría</th><th>Producto</th><th>Disponible</th><th>Usados este mes</th></tr></thead><tbody id="lista"></tbody></table>
+
+<script>
+let items = JSON.parse(localStorage.getItem("taller") || "[]");
+const mes = new Date().toISOString().slice(0,7);
+
+function mostrar(){
+  lista.innerHTML = items.map(it=>`<tr><td>${it.cat}</td><td>${it.prod}</td>
+    <td class="${it.stock<3?"bajo":""}">${it.stock}</td><td>${it.usos[mes]||0}</td></tr>`).join("");
+}
+
+f.onsubmit = e => {
+  e.preventDefault();
+  let it = items.find(i=>i.prod.toLowerCase()==prod.value.toLowerCase());
+  if(!it){ it={cat:cat.value, prod:prod.value, stock:0, usos:{}}; items.push(it); }
+  const n = Number(cant.value);
+  if(mov.value=="-1"){
+    if(n>it.stock){ alert("No hay stock suficiente."); return; }
+    it.stock -= n; it.usos[mes] = (it.usos[mes]||0) + n;
+  } else it.stock += n;
+  localStorage.setItem("taller", JSON.stringify(items));
+  cant.value=""; mostrar();
+};
+mostrar();
+</script>
+</body>
+</html>
